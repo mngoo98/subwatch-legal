@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubWatch – E-mail megerősítés</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.14), transparent 40%),
+        radial-gradient(circle at 15% 85%, rgba(59, 130, 246, 0.12), transparent 40%),
+        #090d16;
+      color: #f8fafc;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+    .brand span { color: #f59e0b; }
+    .accent-bar {
+      width: 44px;
+      height: 3.5px;
+      border-radius: 2px;
+      background: #f59e0b;
+      margin: 0 auto 28px;
+    }
+    .icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 700;
+    }
+    .icon.success {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.5px solid #10b981;
+      color: #10b981;
+    }
+    .icon.pending {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1.5px solid #f59e0b;
+      color: #f59e0b;
+    }
+    .icon.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1.5px solid #ef4444;
+      color: #ef4444;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+    .hint {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid #1f2937;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">SUB<span>WATCH</span></div>
+    <div class="accent-bar"></div>
+    <div id="icon" class="icon success">✓</div>
+    <h1 id="title"></h1>
+    <p id="desc"></p>
+    <p id="hint" class="hint"></p>
+  </main>
+
+  <script>
+    const isHu = (navigator.language || '').toLowerCase().startsWith('hu');
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const queryParams = new URLSearchParams(window.location.search);
+
+    const error = hashParams.get('error') || queryParams.get('error');
+    const errorDesc = hashParams.get('error_description') || queryParams.get('error_description') || '';
+    const message = (hashParams.get('message') || queryParams.get('message') || '').toLowerCase();
+
+    const iconEl = document.getElementById('icon');
+    const titleEl = document.getElementById('title');
+    const descEl = document.getElementById('desc');
+    const hintEl = document.getElementById('hint');
+
+    if (error) {
+      iconEl.className = 'icon error';
+      iconEl.textContent = '!';
+      titleEl.textContent = isHu
+        ? 'A megerősítő link érvénytelen vagy lejárt'
+        : 'Verification link invalid or expired';
+      descEl.textContent = isHu
+        ? 'Ezt a linket már felhasználták, vagy lejárt az érvényessége. Indítsd el újra a módosítást a SubWatch alkalmazásban.'
+        : (errorDesc || 'This link has already been used or has expired. Please request a new change in the SubWatch app.');
+      hintEl.textContent = isHu
+        ? 'Ezt a böngészőablakot nyugodtan bezárhatod.'
+        : 'You can safely close this browser tab.';
+    } else if (message.includes('other email')) {
+      iconEl.className = 'icon pending';
+      iconEl.textContent = '1/2';
+      titleEl.textContent = isHu
+        ? 'Első megerősítés kész!'
+        : 'First confirmation complete!';
+      descEl.textContent = isHu
+        ? 'A biztonságod érdekében nyisd meg a másik e-mail-címedre (régi vagy új postafiókodba) küldött levelet is, és kattints az ott lévő linkre a véglegesítéshez.'
+        : 'For your security, please also open the confirmation email sent to your other email address and click its link to finish the change.';
+      hintEl.textContent = isHu
+        ? 'Mindkét megerősítés után az új címmel tudsz bejelentkezni.'
+        : 'Once both links are confirmed, you can log in with your new email.';
+    } else {
+      iconEl.className = 'icon success';
+      iconEl.textContent = '✓';
+      titleEl.textContent = isHu
+        ? 'E-mail-cím sikeresen megerősítve!'
+        : 'Email address confirmed!';
+      descEl.textContent = isHu
+        ? 'A fiókod frissült. Most már visszatérhetsz a SubWatch alkalmazásba.'
+        : 'Your account has been updated. You can now return to the SubWatch app.';
+      hintEl.textContent = isHu
+        ? 'Ezt az oldalt nyugodtan bezárhatod.'
+        : 'You can safely close this page.';
+    }
+  </script>
+</body>
+</html>
